@@ -1,3 +1,4 @@
+
 name: Build Mania Android APK
 
 on:
@@ -54,10 +55,12 @@ jobs:
         run: |
           set -e
 
-          mkdir -p RSDKv5/dependencies/android
+          CODEC_DIR="dependencies/RSDKv5/dependencies/android"
 
-          rm -rf RSDKv5/dependencies/android/libogg
-          mkdir -p RSDKv5/dependencies/android/libogg
+          mkdir -p "$CODEC_DIR"
+
+          rm -rf "$CODEC_DIR/libogg"
+          mkdir -p "$CODEC_DIR/libogg"
 
           curl -L --fail --retry 3 \
             https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz \
@@ -67,10 +70,10 @@ jobs:
 
           tar -xJf /tmp/libogg.tar.xz \
             --strip-components=1 \
-            -C RSDKv5/dependencies/android/libogg
+            -C "$CODEC_DIR/libogg"
 
           (
-            cd RSDKv5/dependencies/android/libogg
+            cd "$CODEC_DIR/libogg"
 
             ./configure \
               --host=arm-linux-androideabi \
@@ -79,10 +82,11 @@ jobs:
               --enable-static
           )
 
-          test -f RSDKv5/dependencies/android/libogg/include/ogg/config_types.h
+          test -f "$CODEC_DIR/libogg/src/bitwise.c"
+          test -f "$CODEC_DIR/libogg/include/ogg/config_types.h"
 
-          rm -rf RSDKv5/dependencies/android/libtheora
-          mkdir -p RSDKv5/dependencies/android/libtheora
+          rm -rf "$CODEC_DIR/libtheora"
+          mkdir -p "$CODEC_DIR/libtheora"
 
           curl -L --fail --retry 3 \
             https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.xz \
@@ -90,7 +94,9 @@ jobs:
 
           tar -xJf /tmp/libtheora.tar.xz \
             --strip-components=1 \
-            -C RSDKv5/dependencies/android/libtheora
+            -C "$CODEC_DIR/libtheora"
+
+          test -f "$CODEC_DIR/libtheora/lib/analyze.c"
 
       - name: Connect Mania source to Android project
         run: |
