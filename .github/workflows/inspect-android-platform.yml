@@ -1,0 +1,36 @@
+
+name: Inspect Android Platform
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout all submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Read Android build requirements
+        run: |
+          echo "=== ANDROID PLATFORM CONFIG ==="
+          cat dependencies/RSDKv5/platforms/Android.cmake
+
+          echo "=== ANDROID DEPENDENCY README ==="
+          cat dependencies/RSDKv5/dependencies/android/README.md
+
+          echo "=== ROOT GAME CMAKE ==="
+          cat CMakeLists.txt
+
+          echo "=== DEPENDENCY DIRECTORIES ==="
+          find dependencies/RSDKv5/dependencies -maxdepth 3 -type d | sort
+
+          echo "=== REQUIRED LIBRARY FILES ==="
+          find dependencies/RSDKv5/dependencies -type f \
+            \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) \
+            | head -150
