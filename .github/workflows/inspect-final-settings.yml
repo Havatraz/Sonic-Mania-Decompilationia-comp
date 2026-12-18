@@ -1,0 +1,43 @@
+
+name: Inspect Final Android Settings
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout all submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inspect build settings
+        run: |
+          echo "=== ROOT DIRECTORIES ==="
+          ls -la
+
+          echo "=== ANDROID GRADLE PROPERTIES ==="
+          cat dependencies/RSDKv5/android/gradle.properties
+
+          echo "=== APP BUILD CONFIGURATION ==="
+          cat dependencies/RSDKv5/android/app/build.gradle
+
+          echo "=== ANDROID MANIFEST ==="
+          cat dependencies/RSDKv5/android/app/src/main/AndroidManifest.xml
+
+          echo "=== GAME SOURCE CHECK ==="
+          if [ -f CMakeLists.txt ]; then
+            echo "Root CMakeLists exists"
+          fi
+
+          if [ -d SonicMania ]; then
+            echo "SonicMania directory exists"
+            ls SonicMania | head -30
+          else
+            echo "SonicMania directory not found"
+          fi
