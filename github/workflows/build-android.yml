@@ -1,0 +1,71 @@
+
+name: Build Sonic Mania Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK and CMake
+        run: |
+          sdkmanager --install "ndk;24.0.8215888" "cmake;3.22.1"
+
+      - name: Download open-source codec dependencies
+        run: |
+          set -e
+          mkdir -p dependencies/RSDKv5/dependencies/android
+          cd /tmp
+
+          curl -fsSLO https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz
+          tar -xf libogg-1.3.5.tar.xz
+
+          curl -fsSLO https://downloads.xiph.org/releases/theora/libtheora-1.1.1.tar.xz
+          tar -xf libtheora-1.1.1.tar.xz
+
+          cd "$GITHUB_WORKSPACE/dependencies/RSDKv5/dependencies/android"
+
+          rm -rf libogg libtheora
+          mkdir libogg libtheora
+
+          cp -a /tmp/libogg-1.3.5/. libogg/
+          cp -a /tmp/libtheora-1.1.1/. libtheora/
+
+      - name: Connect game source to Android project
+        run: |
+          ln -s "$GITHUB_WORKSPACE" \
+            "$GITHUB_WORKSPACE/dependencies/RSDKv5/android/app/jni/Game"
+
+      - name: Build debug APK
+        working-directory: dependencies/RSDKv5/android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug \
+            -PABIFILTERS=arm64-v8a \
+            --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic-Mania-Android-debug
+          path: dependencies/RSDKv5/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
