@@ -1,0 +1,34 @@
+
+name: Inspect Native Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout all submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inspect Android native source
+        run: |
+          echo "=== JNI DIRECTORY ==="
+          find dependencies/RSDKv5/android/app/jni -maxdepth 5 -print
+
+          echo "=== ALL RSDK CMAKE FILES ==="
+          find dependencies/RSDKv5 -name CMakeLists.txt -print
+
+          echo "=== RSDK TOP-LEVEL DIRECTORIES ==="
+          find dependencies/RSDKv5 -maxdepth 2 -type d | head -100
+
+          echo "=== JNI CMAKE CONFIGURATION ==="
+          cat dependencies/RSDKv5/android/app/jni/CMakeLists.txt
+
+          echo "=== ANDROID APP SOURCE FILES ==="
+          find dependencies/RSDKv5/android/app/src -type f | head -100
