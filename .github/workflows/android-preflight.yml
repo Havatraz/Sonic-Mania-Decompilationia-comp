@@ -1,0 +1,57 @@
+
+name: Android Pipeline Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-android-project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inspect Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ANDROID_DIR="dependencies/RSDKv5/android"
+
+          echo "Checking Android project..."
+
+          if [ ! -d "$ANDROID_DIR" ]; then
+            echo "::error::Android project directory not found: $ANDROID_DIR"
+            exit 1
+          fi
+
+          echo "Android project directory found."
+
+          echo "Checking Gradle and Android build files..."
+
+          find "$ANDROID_DIR" -maxdepth 5 -type f \
+            \( -name "gradlew" \
+            -o -name "build.gradle" \
+            -o -name "build.gradle.kts" \
+            -o -name "settings.gradle" \
+            -o -name "settings.gradle.kts" \
+            -o -name "Android.mk" \
+            -o -name "Application.mk" \) \
+            -print | sort
+
+          echo "Checking native dependency folders..."
+
+          find dependencies/RSDKv5/dependencies/android \
+            -maxdepth 2 -type d 2>/dev/null || true
+
+          echo "Checking submodule status..."
+          git submodule status --recursive || true
+
+          echo "Preflight inspection finished."
+          echo "This workflow does not compile an APK yet."
