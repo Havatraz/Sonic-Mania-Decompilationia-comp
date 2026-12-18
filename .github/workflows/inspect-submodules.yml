@@ -1,0 +1,32 @@
+
+name: Inspect RSDK Submodule
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout all submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inspect RSDKv5 revision
+        run: |
+          echo "Submodule status:"
+          git submodule status --recursive
+
+          echo "RSDKv5 commit:"
+          git -C dependencies/RSDKv5 rev-parse HEAD
+
+          echo "Android project:"
+          ls -la dependencies/RSDKv5/android
+
+          echo "JNI files:"
+          find dependencies/RSDKv5/android/app/jni \
+            -maxdepth 2 -type f -print
