@@ -1,0 +1,31 @@
+
+name: Inspect Build Configuration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Inspect CMake and Android dependencies
+        run: |
+          echo "=== MAIN CMAKE ==="
+          cat dependencies/RSDKv5/CMakeLists.txt
+
+          echo "=== ANDROID DEPENDENCIES ==="
+          find dependencies/RSDKv5/dependencies/android -maxdepth 4 -type f
+
+          echo "=== RSDK SOURCE FILES ==="
+          find dependencies/RSDKv5/RSDKv5 -maxdepth 3 -type f | head -100
+
+          echo "=== ROOT BUILD FILES ==="
+          find . -maxdepth 3 \( -name CMakeLists.txt -o -name '*.mk' \)
