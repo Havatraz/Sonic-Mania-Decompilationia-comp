@@ -71,6 +71,20 @@ jobs:
             --strip-components=1 \
             -C dependencies/RSDKv5/dependencies/android/libogg
 
+            
+          (
+            cd dependencies/RSDKv5/dependencies/android/libogg
+
+            ./configure \
+              --host=aarch64-linux-android \
+              CC="$ANDROID_HOME/ndk/24.0.8215888/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang" \
+              --disable-shared \
+              --enable-static
+          )
+
+          test -f dependencies/RSDKv5/dependencies/android/libogg/include/ogg/config_types.h
+
+
           rm -rf dependencies/RSDKv5/dependencies/android/libtheora
           mkdir -p dependencies/RSDKv5/dependencies/android/libtheora
 
